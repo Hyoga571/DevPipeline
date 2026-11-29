@@ -49,4 +49,4 @@ O projeto utiliza GitHub Pages para disponibilizar o site na internet.
 
 ## 🎯 Objetivo acadêmico
 
-Demonstrar conceitos de integração contínua, entrega contínua, automação de testes e versionamento de código.
+Demonstrar conceitos de integração contínua, entrega contínua, automação de testes e versionamento de código
