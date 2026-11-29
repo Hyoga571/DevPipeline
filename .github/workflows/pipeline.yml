@@ -19,13 +19,30 @@ jobs:
       - name: Baixar codigo do repositorio
         uses: actions/checkout@v4
 
+      # Configurar Python
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - name: Executar testes automatizados
+      # Configurar Node.js
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      # Instalar dependencias JavaScript
+      - name: Instalar dependencias
+        run: npm ci
+
+      # Executar testes Python
+      - name: Executar testes Python
         run: python tests/validate_site.py
+
+      # Executar testes JavaScript
+      - name: Executar testes JavaScript
+        run: npm test
 
   # ETAPA 2 - ENTREGA CONTINUA
   deploy:
