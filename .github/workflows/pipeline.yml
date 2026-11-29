@@ -5,13 +5,18 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
+
+  # ETAPA 1 - INTEGRACAO CONTINUA
   validate:
     name: Validar projeto
     runs-on: ubuntu-latest
 
     steps:
-      - name: Baixar código do repositório
+      - name: Baixar codigo do repositorio
         uses: actions/checkout@v4
 
       - name: Configurar Python
@@ -21,3 +26,37 @@ jobs:
 
       - name: Executar testes automatizados
         run: python tests/validate_site.py
+
+  # ETAPA 2 - ENTREGA CONTINUA
+  deploy:
+    name: Publicar site
+    needs: validate
+
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Baixar codigo do repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Preparar arquivos do site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: '.'
+
+      - name: Publicar site
+        id: deployment
+        uses: actions/deploy-pages@v4
