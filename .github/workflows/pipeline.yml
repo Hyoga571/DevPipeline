@@ -1,67 +1,61 @@
-
 name: DevPipeline CI/CD
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-jobs:
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
-  # ETAPA 1 - INTEGRACAO CONTINUA
+jobs:
+  # ETAPA 1 - INTEGRACAO CONTINUA (CI)
   validate:
     name: Validar projeto
     runs-on: ubuntu-latest
-
     steps:
       - name: Baixar codigo do repositorio
         uses: actions/checkout@v4
 
-      # Configurar Python
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      # Configurar Node.js
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'npm'
 
-      # Instalar dependencias JavaScript
       - name: Instalar dependencias
         run: npm ci
 
-      # Executar testes Python
       - name: Executar testes Python
         run: python tests/validate_site.py
 
-      # Executar testes JavaScript
       - name: Executar testes JavaScript
         run: npm test
 
-  # ETAPA 2 - ENTREGA CONTINUA
+  # ETAPA 2 - DEPLOYMENT CONTINUO (CD)
   deploy:
     name: Publicar site
     needs: validate
-
-    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
-
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-
     permissions:
       contents: read
       pages: write
       id-token: write
-
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - name: Baixar codigo do repositorio
         uses: actions/checkout@v4
@@ -72,7 +66,7 @@ jobs:
       - name: Preparar arquivos do site
         uses: actions/upload-pages-artifact@v4
         with:
-          path: '.'
+          path: './site'   # AJUSTE: pasta que contem index.html, css, js
 
       - name: Publicar site
         id: deployment
