@@ -28,7 +28,7 @@ test("Deve exibir uma mensagem ao clicar no botão", () => {
 
     // Lê o JavaScript original
     const script = fs.readFileSync(
-        path.join(__dirname, "../script.js"),
+        path.join(__dirname, "../site/script.js"),
         "utf8"
     );
 

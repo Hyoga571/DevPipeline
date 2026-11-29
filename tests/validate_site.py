@@ -2,8 +2,10 @@
 from pathlib import Path
 from html.parser import HTMLParser
 
-# Diretório principal do projeto
+# Diretórios do projeto
 ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
+
 
 class SiteValidator(HTMLParser):
     def __init__(self):
@@ -14,7 +16,6 @@ class SiteValidator(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         self.tags.add(tag)
-
         attributes = dict(attrs)
 
         if "id" in attributes:
@@ -30,7 +31,7 @@ class SiteValidator(HTMLParser):
 def validate_site():
     errors = []
 
-    # Verifica se os arquivos principais existem
+    # Verifica os arquivos principais
     required_files = [
         "index.html",
         "style.css",
@@ -38,12 +39,15 @@ def validate_site():
     ]
 
     for filename in required_files:
-        if (ROOT / filename).is_file():
-            print(f"[OK] Arquivo encontrado: {filename}")
-        else:
-            errors.append(f"Arquivo ausente: {filename}")
+        file_path = SITE / filename
 
-    html_file = ROOT / "index.html"
+        if file_path.is_file():
+            print(f"[OK] Arquivo encontrado: site/{filename}")
+        else:
+            errors.append(f"Arquivo ausente: site/{filename}")
+
+    # Lê o HTML
+    html_file = SITE / "index.html"
 
     if html_file.is_file():
         content = html_file.read_text(encoding="utf-8")
@@ -51,21 +55,21 @@ def validate_site():
         parser = SiteValidator()
         parser.feed(content)
 
-        # Verifica a estrutura básica do HTML
+        # Verifica estrutura HTML
         for tag in ["html", "head", "body"]:
             if tag in parser.tags:
                 print(f"[OK] Estrutura HTML: <{tag}>")
             else:
                 errors.append(f"Estrutura HTML ausente: <{tag}>")
 
-        # Verifica os arquivos vinculados ao HTML
+        # Verifica arquivos vinculados
         for filename in parser.files:
-            if filename and (ROOT / filename).is_file():
+            if filename and (SITE / filename).is_file():
                 print(f"[OK] Referência encontrada: {filename}")
             else:
                 errors.append(f"Referência inválida: {filename}")
 
-        # Verifica elementos importantes da página
+        # Verifica elementos importantes
         required_ids = ["btnSaibaMais", "mensagem"]
 
         for element_id in required_ids:
@@ -74,6 +78,7 @@ def validate_site():
             else:
                 errors.append(f"Elemento ausente: {element_id}")
 
+        # Verifica DOCTYPE
         if "<!doctype html>" in content.lower():
             print("[OK] Declaração DOCTYPE encontrada")
         else:
